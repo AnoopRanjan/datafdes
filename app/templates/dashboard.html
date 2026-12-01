@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+{% block title %}Executive Dashboard — {{ app_title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <span class="badge bg-primary-subtle text-primary-emphasis mb-1">35-DAY CAREER TRANSFORMATION COMMAND CENTER</span>
+        <h1 class="h3 fw-bold mb-1 text-dark">{{ app_title }}</h1>
+        <p class="text-secondary mb-0">
+            Transitioning <strong>{{ learner_profile.experience_years }} years</strong> of .NET, Azure &amp; Cloud Modernization leadership into Data, AI &amp; Forward Deployed Engineering.
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="/academy" class="btn btn-danger"><i class="bi bi-play-circle-fill me-1"></i>Netflix-Style Video Academy</a>
+        <a href="/roadmap" class="btn btn-primary"><i class="bi bi-calendar-check me-1"></i>35-Day Roadmap</a>
+    </div>
+</div>
+
+<!-- KPI Metric Row -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card academy-card h-100 p-3">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-secondary small">Transformation Readiness</div>
+                    <div class="display-6 fw-bold text-primary">{{ metrics.overall_readiness }}%</div>
+                </div>
+                <span class="kpi-icon bg-primary-subtle text-primary"><i class="bi bi-rocket-takeoff"></i></span>
+            </div>
+            <div class="progress mt-2" style="height: 6px;">
+                <div class="progress-bar bg-primary" style="width: {{ metrics.overall_readiness }}%"></div>
+            </div>
+            <small class="text-secondary mt-2 d-block">{{ metrics.modules_completed }}/{{ metrics.modules_total }} modules mastered</small>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card academy-card h-100 p-3">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-secondary small">35-Day Roadmap Progress</div>
+                    <div class="display-6 fw-bold text-success">{{ metrics.days_completed }}<span class="fs-5 text-secondary">/{{ metrics.days_total }}</span></div>
+                </div>
+                <span class="kpi-icon bg-success-subtle text-success"><i class="bi bi-calendar3-week"></i></span>
+            </div>
+            <div class="small text-secondary mt-3">
+                <strong>{{ metrics.hours_logged }}h</strong> logged of {{ metrics.planned_hours }}h ({{ metrics.daily_hours_target }}h/day target)
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card academy-card h-100 p-3">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-secondary small">Official Video Academy</div>
+                    <div class="display-6 fw-bold text-danger">{{ metrics.videos_completed }}<span class="fs-5 text-secondary">/{{ metrics.videos_total }}</span></div>
+                </div>
+                <span class="kpi-icon bg-danger-subtle text-danger"><i class="bi bi-youtube"></i></span>
+            </div>
+            <div class="small text-secondary mt-3">
+                <i class="bi bi-bookmark-fill text-warning me-1"></i>{{ metrics.videos_bookmarked }} bookmarked videos &amp; playlists
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card academy-card h-100 p-3">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-secondary small">Certifications &amp; Official Docs</div>
+                    <div class="display-6 fw-bold text-warning">{{ metrics.active_certs_count }}</div>
+                </div>
+                <span class="kpi-icon bg-warning-subtle text-warning"><i class="bi bi-award"></i></span>
+            </div>
+            <div class="small text-secondary mt-3">
+                Active exams ({{ metrics.retired_certs_count }} retired mapped) &bull; {{ metrics.resources_count }} official docs
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Next Recommended Day Spotlight & Target Roles -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-7">
+        <div class="card academy-card h-100 p-4 spotlight-card">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-primary">NEXT RECOMMENDED STUDY SESSION</span>
+                {% if metrics.next_day %}
+                <span class="text-secondary small">{{ metrics.next_day.week_title }}</span>
+                {% endif %}
+            </div>
+            {% if metrics.next_day %}
+            <h2 class="h4 fw-bold mb-2 text-dark">Day {{ metrics.next_day.day_number }}: {{ metrics.next_day.title }}</h2>
+            <p class="text-secondary mb-3">{{ metrics.next_day.focus_summary }}</p>
+            <div class="row g-2 mb-3">
+                {% for block in metrics.next_day.schedule_blocks %}
+                <div class="col-md-4">
+                    <div class="p-2 rounded-3 bg-white border h-100 small">
+                        <div class="fw-semibold text-primary">{{ block.duration }} &bull; {{ block.mode }}</div>
+                        <div class="text-secondary">{{ block.activity }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                {% for mod_slug in metrics.next_day.module_slugs %}
+                <a href="/modules/{{ mod_slug }}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-book-half me-1"></i>Open Module: {{ mod_slug }}
+                </a>
+                {% endfor %}
+                <a href="/roadmap" class="btn btn-outline-dark btn-sm">Open Roadmap</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card academy-card h-100 p-4">
+            <h3 class="h6 text-uppercase text-secondary fw-bold mb-3">Target Role Readiness</h3>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                {% for role in learner_profile.target_roles %}
+                <span class="badge rounded-pill bg-light text-dark border px-3 py-2">{{ role }}</span>
+                {% endfor %}
+            </div>
+            <div class="border-top pt-3">
+                {% for t in metrics.track_stats %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <a href="/tracks/{{ t.slug }}" class="text-decoration-none fw-semibold text-dark">
+                            <i class="bi {{ t.icon }} me-1"></i>{{ t.name }}
+                        </a>
+                        <span>{{ t.mastery_pct }}% ({{ t.modules_done }}/{{ t.modules_total }} modules)</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar" style="width: {{ t.mastery_pct }}%; background-color: {{ t.color }};"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Netflix-Inspired Flowable Official Streaming Rows on Dashboard -->
+<section class="mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <div>
+            <span class="badge bg-danger mb-1">NETFLIX-INSPIRED STREAMING ACADEMY</span>
+            <h2 class="h4 fw-bold mb-0">Official Channel Streaming Rows</h2>
+        </div>
+        <a href="/academy" class="btn btn-sm btn-outline-danger">Explore Full Streaming Hub &rarr;</a>
+    </div>
+
+    {% for row in streaming_rows %}
+    <div class="netflix-row-section mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h3 class="h6 fw-bold mb-0 d-flex align-items-center gap-2">
+                <span class="badge" style="background-color: {{ row.track.color }};">{{ row.track.name }}</span>
+                <span>Flowable Official Streams</span>
+            </h3>
+            <div class="d-flex gap-1">
+                <button type="button" class="btn btn-xs btn-outline-secondary row-scroll-btn" data-target="dashRow-{{ row.track.slug }}" data-dir="-1" aria-label="Scroll Left">
+                    <i class="bi bi-chevron-left"></i>
+                </button>
+                <button type="button" class="btn btn-xs btn-outline-secondary row-scroll-btn" data-target="dashRow-{{ row.track.slug }}" data-dir="1" aria-label="Scroll Right">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="netflix-scroll-track" id="dashRow-{{ row.track.slug }}">
+            {% for vid in row.videos %}
+            <div class="netflix-stream-card p-3 d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-center gap-1 mb-1">
+                    <span class="badge bg-success"><i class="bi bi-patch-check-fill me-1"></i>Official</span>
+                    <span class="badge bg-light text-dark border">{{ vid.duration }}</span>
+                </div>
+                <h4 class="h6 fw-bold mb-1 text-dark">{{ vid.title }}</h4>
+                <div class="xsmall text-secondary mb-2">{{ vid.channel_name }} &bull; {{ vid.topic }}</div>
+
+                <!-- Working Embedded YouTube Video Directly Below Title -->
+                <div class="ratio ratio-16x9 rounded-3 overflow-hidden border bg-black mb-2">
+                    <iframe
+                        id="ytFrame-dash-{{ vid.id }}"
+                        class="yt-stream-frame"
+                        src="{% if vid.youtube_id %}https://www.youtube.com/embed/{{ vid.youtube_id }}?rel=0&modestbranding=1&enablejsapi=1{% if vid.playlist_id %}&list={{ vid.playlist_id }}{% endif %}{% else %}https://www.youtube.com/embed/videoseries?list={{ vid.playlist_id }}&rel=0&enablejsapi=1{% endif %}"
+                        title="{{ vid.title }}"
+                        loading="lazy"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowfullscreen
+                    ></iframe>
+                </div>
+
+                <div class="mt-auto d-flex justify-content-between align-items-center gap-1 pt-1">
+                    <button
+                        class="btn btn-xs {% if vid.is_completed %}btn-success{% else %}btn-outline-success{% endif %} video-complete-btn"
+                        data-video-id="{{ vid.id }}"
+                        data-completed="{{ 'true' if vid.is_completed else 'false' }}">
+                        <i class="bi bi-check2-circle me-1"></i>Done
+                    </button>
+                    <button
+                        class="btn btn-xs btn-outline-danger open-player-modal-btn"
+                        data-video-id="{{ vid.id }}"
+                        data-title="{{ vid.title }}"
+                        data-channel="{{ vid.channel_name }}"
+                        data-youtube-id="{{ vid.youtube_id or '' }}"
+                        data-playlist-id="{{ vid.playlist_id or '' }}"
+                        data-url="{{ vid.youtube_url }}"
+                        data-progress="{{ vid.watch_progress }}"
+                        data-embeddable="{{ 'true' if vid.embeddable else 'false' }}">
+                        <i class="bi bi-arrows-fullscreen me-1"></i>Theater
+                    </button>
+                    <a href="{{ vid.youtube_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-outline-secondary">YouTube</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</section>
+
+<!-- Chart.js Visualizations -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="card academy-card p-3 h-100">
+            <h3 class="h6 fw-bold mb-3"><i class="bi bi-bar-chart-fill text-primary me-2"></i>Track Mastery Breakdown (%)</h3>
+            <div style="height: 240px;"><canvas id="trackMasteryChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card academy-card p-3 h-100">
+            <h3 class="h6 fw-bold mb-3"><i class="bi bi-graph-up-arrow text-success me-2"></i>35-Day Weekly Learning Velocity (Hours)</h3>
+            <div style="height: 240px;"><canvas id="weeklyVelocityChart"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<!-- Active Certifications Quick Strip -->
+<div class="card academy-card p-3">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="h6 fw-bold mb-0"><i class="bi bi-patch-check-fill text-warning me-2"></i>Priority Active Certifications</h3>
+        <a href="/certifications" class="btn btn-sm btn-outline-warning">View All Certifications &amp; Retired Mappings</a>
+    </div>
+    <div class="row g-2">
+        {% for cert in active_certs %}
+        <div class="col-md-4 col-lg-2">
+            <a href="/certifications#cert-{{ cert.code }}" class="text-decoration-none">
+                <div class="p-2 rounded-3 border h-100 cert-mini bg-white">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="fw-bold text-primary small">{{ cert.code }}</span>
+                        <span class="badge bg-success-subtle text-success-emphasis xsmall">Active</span>
+                    </div>
+                    <div class="xsmall text-secondary text-truncate">{{ cert.name }}</div>
+                    <div class="progress mt-2" style="height: 4px;">
+                        <div class="progress-bar bg-warning" style="width: {{ cert.progress_pct }}%"></div>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const trackStats = {{ metrics.track_stats | tojson }};
+    const weeklyStats = {{ metrics.weekly_stats | tojson }};
+
+    const masteryCtx = document.getElementById("trackMasteryChart");
+    if (masteryCtx) {
+        new Chart(masteryCtx, {
+            type: "bar",
+            data: {
+                labels: trackStats.map(t => t.name),
+                datasets: [{
+                    label: "Mastery %",
+                    data: trackStats.map(t => t.mastery_pct),
+                    backgroundColor: trackStats.map(t => t.color),
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true, max: 100 } },
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+
+    const velCtx = document.getElementById("weeklyVelocityChart");
+    if (velCtx) {
+        new Chart(velCtx, {
+            type: "bar",
+            data: {
+                labels: weeklyStats.map(w => w.week),
+                datasets: [
+                    {
+                        label: "Planned Hours",
+                        data: weeklyStats.map(w => w.hours_planned),
+                        backgroundColor: "rgba(100, 116, 139, 0.28)",
+                        borderRadius: 6
+                    },
+                    {
+                        label: "Logged Hours",
+                        data: weeklyStats.map(w => w.hours_logged),
+                        backgroundColor: "#10b981",
+                        borderRadius: 6
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

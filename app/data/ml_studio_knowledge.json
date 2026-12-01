@@ -1,0 +1,92 @@
+[
+  {
+    "id": "ml_rag_architecture",
+    "category": "RAG & Vector Search",
+    "title": "Enterprise Retrieval-Augmented Generation (RAG) & Hybrid Search",
+    "keywords": ["rag", "retrieval", "augmented", "generation", "chunking", "vector", "bm25", "hybrid", "reranking", "rrf", "grounding", "citations", "hallucination", "permission", "acl", "graphrag", "ragas"],
+    "answer": "Enterprise RAG combines layout-aware document extraction (Azure Document Intelligence) with structure-preserving chunking (400-800 tokens), dense vector embeddings, and Hybrid Search (BM25 lexical + Vector semantic merged via Reciprocal Rank Fusion). Passing top-50 candidates into a Semantic Cross-Encoder Reranker selects the top-5 chunks for grounded citation generation. Enforce Entra ID document ACL filters BEFORE retrieval (Permission-Aware RAG), use GraphRAG for global corpus synthesis, and measure quality via RAGAS (Faithfulness, Context Precision, Context Recall, Answer Relevance).",
+    "url": "/modules/enterprise-rag",
+    "source": "ML Studio Knowledge Base — Enterprise RAG & Google/Microsoft Vector Search Patterns"
+  },
+  {
+    "id": "ml_google_vertex_vs_foundry",
+    "category": "Cloud ML Studio & Foundry",
+    "title": "Proxy ML Studio: Microsoft Foundry vs Google Cloud Vertex AI & Azure ML",
+    "keywords": ["ml studio", "foundry", "microsoft foundry", "azure ai foundry", "azure ai studio", "google", "vertex ai", "model catalog", "ptu", "deployment", "inference", "observability"],
+    "answer": "Microsoft Foundry (formerly Azure AI Studio / Azure AI Foundry) is Microsoft's unified enterprise AI studio—analogous to Google Cloud's Vertex AI Studio. It provides a Model Catalog (Azure OpenAI GPT-4o/o-series, Meta Llama, DeepSeek, Phi), Foundry Tools (formerly Azure Cognitive Services: Document Intelligence, Speech, Content Safety), Azure AI Search, Foundry Agent Service, and OpenTelemetry Observability. Use Global/Data Zone Standard deployments for elastic pilot workloads and Provisioned Throughput Units (PTUs) for predictable enterprise P95 latency.",
+    "url": "/modules/microsoft-foundry-azure-ai",
+    "source": "ML Studio Knowledge Base — Microsoft Foundry & Cloud AI Studio Comparison"
+  },
+  {
+    "id": "ml_llm_transformers",
+    "category": "Machine Learning & LLMs",
+    "title": "ML Fundamentals, Transformers, Tokens, Embeddings & Inference",
+    "keywords": ["machine learning", "ml", "deep learning", "nlp", "transformer", "attention", "token", "context window", "embedding", "cosine", "ttft", "tps", "supervised", "unsupervised", "prompt engineering", "quantization"],
+    "answer": "Choose classical Supervised ML (XGBoost/LightGBM) for structured tabular prediction (churn, pricing) and Generative AI / Transformer LLMs for unstructured synthesis and reasoning. Transformers use self-attention across context windows measured in tokens (~4 chars). Embeddings map semantic meaning into dense vectors compared via cosine similarity. Measure inference via Time to First Token (TTFT) and Tokens Per Second (TPS), and enforce deterministic JSON outputs via Pydantic/JSON Schema.",
+    "url": "/modules/ai-ml-fundamentals",
+    "source": "ML Studio Knowledge Base — Google ML & Transformer Foundations"
+  },
+  {
+    "id": "ml_agents_mcp",
+    "category": "Agentic AI & MCP",
+    "title": "AI Agents, Multi-Agent Orchestration, MCP & A2A",
+    "keywords": ["agent", "agentic", "mcp", "model context protocol", "a2a", "langgraph", "langchain", "semantic kernel", "openai agents sdk", "tool calling", "function calling", "hitl", "human in the loop", "memory"],
+    "answer": "Agentic AI runs LLMs inside controlled Observe-Reason-Act loops with typed Tool/Function Calling, Structured Outputs, and layered Memory (working, episodic, semantic). Standardize external tool integrations once via Model Context Protocol (MCP: Tools, Resources, Prompts) and cross-agent delegation via Agent-to-Agent (A2A). Choose Semantic Kernel for .NET/C# enterprises, Microsoft Foundry Agent Service for managed Azure governance, LangGraph for complex cyclic HITL state machines, or OpenAI Agents SDK for lightweight Python handoffs.",
+    "url": "/modules/agentic-ai-mcp",
+    "source": "ML Studio Knowledge Base — Agentic AI & MCP Architecture"
+  },
+  {
+    "id": "ml_llmops_security",
+    "category": "LLMOps & AI Gateway",
+    "title": "AI Gateways, Model Routing, Prompt Injection Defense & LLMOps",
+    "keywords": ["llmops", "mlops", "gateway", "apim", "routing", "prompt injection", "responsible ai", "privacy", "cost", "opentelemetry", "eval", "evaluation", "monitoring", "security"],
+    "answer": "Production AI requires an AI Gateway (Azure API Management GenAI policies or Databricks Unity Gateway) for per-tenant TPM quotas, multi-region 429 failover, semantic caching, and OpenTelemetry tracing. Optimize spend by routing simple queries to SLMs (gpt-4o-mini/Phi-4) and complex tasks to frontier models. Defend against direct and indirect prompt injection using Content Safety Prompt Shields and Spotlighting delimiters, and gate every release with CI/CD evaluation pipelines.",
+    "url": "/modules/ai-architecture-llmops",
+    "source": "ML Studio Knowledge Base — Production LLMOps & AI Gateway Guide"
+  },
+  {
+    "id": "de_fabric_vs_databricks",
+    "category": "Data Engineering",
+    "title": "Microsoft Fabric vs Azure Databricks vs Synapse vs Snowflake",
+    "keywords": ["fabric", "onelake", "shortcuts", "direct lake", "databricks", "spark", "delta", "synapse", "snowflake", "adf", "data factory", "iceberg", "purview", "dbt", "kafka", "airflow"],
+    "answer": "Choose Microsoft Fabric for unified SaaS analytics on OneLake with F-SKU capacity and Power BI Direct Lake zero-copy speed (and migrate legacy Azure Synapse workloads toward Fabric). Choose Azure Databricks for heavy PySpark/ML, Photon acceleration, Unity Catalog governance, and multi-cloud Lakehouse workloads—or link Databricks ADLS Gen2 Delta tables into Fabric via zero-copy OneLake Shortcuts. Use ADF Self-Hosted IR for private on-prem SQL migrations, dbt for SQL transforms, Event Hubs/Kafka for streaming, and Microsoft Purview for end-to-end lineage.",
+    "url": "/architecture-lab",
+    "source": "ML Studio Knowledge Base — Enterprise Data Platform Decision Matrix"
+  },
+  {
+    "id": "de_medallion_modeling",
+    "category": "Data Engineering",
+    "title": "Medallion Architecture, Star Schema, SCD Type 2 & CDC",
+    "keywords": ["medallion", "bronze", "silver", "gold", "star schema", "snowflake schema", "scd", "slowly changing", "cdc", "change data capture", "oltp", "olap", "etl", "elt", "adls", "hns", "parquet"],
+    "answer": "Modern cloud analytics uses ELT into ADLS Gen2 (with Hierarchical Namespace for atomic O(1) directory commits and POSIX ACLs) structured as Bronze (immutable raw), Silver (cleansed, deduplicated Delta/Iceberg), and Gold (Kimball Star Schema facts and SCD Type 2 dimensions). Use log-based CDC (Debezium, Azure SQL CDC, Fabric Mirroring) instead of heavy polling, and store analytical columns in Parquet/Delta rather than CSV/JSON.",
+    "url": "/modules/de-fundamentals",
+    "source": "ML Studio Knowledge Base — Data Modeling & Medallion Architecture"
+  },
+  {
+    "id": "cert_status_2026",
+    "category": "Certifications",
+    "title": "Microsoft & Databricks Certification Status (Active vs Retired Replacements)",
+    "keywords": ["certification", "cert", "exam", "dp-203", "dp-700", "dp-600", "dp-900", "ai-900", "ai-901", "ai-102", "ai-103", "az-204", "ai-200", "ai-300", "az-305", "pl-300", "gh-300", "retired"],
+    "answer": "Current certification statuses: DP-203 retired March 31, 2025 -> replaced by DP-700 (Fabric Data Engineer Associate). AI-900 retired June 30, 2026 -> replaced by AI-901 (Azure AI Fundamentals). AI-102 retired June 30, 2026 -> replaced by AI-103 (Azure AI Apps & Agents Developer Associate). AZ-204 retired July 31, 2026 -> replaced by AI-200 (Azure AI Cloud Developer Associate). Active priority exams: DP-700, DP-600, DP-900, AI-901, AI-103, AI-200, AI-300, AZ-305, PL-300, GH-300, AB-100, and Databricks Associate/Professional/GenAI.",
+    "url": "/certifications",
+    "source": "ML Studio Knowledge Base — Validated 2025-2026 Certification Catalog"
+  },
+  {
+    "id": "fde_delivery_playbook",
+    "category": "Forward Deployed Engineering",
+    "title": "FDE Role, ADRs, FastAPI Integration & Customer Delivery",
+    "keywords": ["fde", "forward deployed", "customer", "discovery", "adr", "fastapi", "docker", "terraform", "ci/cd", "prr", "production readiness", "handover", "build vs buy", "tco", "roi"],
+    "answer": "A Forward Deployed Engineer bridges Solution Architecture and hands-on rapid engineering inside customer environments. Run 48-hour discovery spikes on live schemas, document trade-offs in 1-page ADRs with 3-year TCO/ROI, build async Python FastAPI + Entra Managed Identity integration bridges (mapping cleanly from ASP.NET Core), ship containerized MVPs via Docker + Terraform + CI/CD, and pass Production Readiness Reviews (PRR) before incident-drill handover.",
+    "url": "/modules/fde-fundamentals",
+    "source": "ML Studio Knowledge Base — Forward Deployed Engineering Playbook"
+  },
+  {
+    "id": "roadmap_35_day",
+    "category": "35-Day Roadmap",
+    "title": "35-Day Career Transformation Plan (3 Hours Daily)",
+    "keywords": ["roadmap", "35 day", "week 1", "week 2", "week 3", "week 4", "week 5", "day 1", "day 2", "day 3", "schedule", "plan", "hours"],
+    "answer": "The 35-day transformation (3 hours/day default: 60m Official Video + 60m Deep Dive + 60m Lab) spans: Week 1 (DE Foundations, SQL/Python, Modeling, ADLS Gen2, ADF), Week 2 (Databricks/Spark, Delta, Fabric, Modern Stack), Week 3 (AI/ML, Microsoft Foundry, Enterprise RAG), Week 4 (Agentic AI, MCP, AI Gateways & LLMOps), and Week 5 (FDE Discovery, ADRs, FastAPI/Docker/Terraform, PRR & Capstone).",
+    "url": "/roadmap",
+    "source": "ML Studio Knowledge Base — 35-Day Transformation Planner"
+  }
+]

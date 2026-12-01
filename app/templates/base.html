@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ app_title }}{% endblock %} — {{ app_subtitle }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/static/css/academy.css" rel="stylesheet">
+    {% block head_extra %}{% endblock %}
+</head>
+<body class="academy-white-body">
+<div class="academy-top-layout d-flex flex-column min-vh-100">
+    <!-- Top Brand & Vertical-Top-Side Navigation Header -->
+    <header class="academy-top-header sticky-top bg-white border-bottom shadow-sm">
+        <div class="container-fluid px-3 px-lg-4 py-2">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pb-2 border-bottom border-light-subtle">
+                <a href="/" class="d-flex align-items-center text-decoration-none">
+                    <div class="brand-icon me-2"><i class="bi bi-diagram-3-fill"></i></div>
+                    <div>
+                        <div class="fw-bold lh-sm text-dark">Data + AI + FDE Academy</div>
+                        <small class="text-primary fw-semibold">35-Day Career Transformation &bull; Streaming &amp; ML Studio</small>
+                    </div>
+                </a>
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <span class="badge rounded-pill bg-light text-dark border px-3 py-2 d-none d-md-inline-flex align-items-center gap-1">
+                        <i class="bi bi-person-badge text-primary"></i>
+                        <span>{{ learner_name }}</span>
+                        <span class="text-muted">&bull; 13.5 yrs .NET / Azure</span>
+                    </span>
+                    {% if has_youtube_key %}
+                    <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle">YT API v3 Live</span>
+                    {% else %}
+                    <span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle">Official YT Streaming</span>
+                    {% endif %}
+                    <button class="btn btn-sm btn-outline-secondary d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#topMenuCollapse" aria-label="Toggle Menu">
+                        <i class="bi bi-list"></i> Menu
+                    </button>
+                </div>
+            </div>
+
+            <!-- Vertically-Oriented Top-Side Navigation Menu -->
+            <nav class="collapse d-lg-block pt-2" id="topMenuCollapse" aria-label="Top Academy Navigation">
+                <div class="row g-2 align-items-stretch">
+                    <div class="col-12 col-lg-auto">
+                        <ul class="nav nav-pills top-vertical-menu flex-column flex-sm-row flex-wrap gap-1 mb-0">
+                            <li class="nav-item">
+                                <a href="/" class="nav-link top-menu-tile {% if active_nav == 'dashboard' %}active{% endif %}">
+                                    <i class="bi bi-speedometer2 d-lg-block text-center fs-6"></i>
+                                    <span>Dashboard</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="/tracks" class="nav-link top-menu-tile {% if active_nav == 'tracks' %}active{% endif %}">
+                                    <i class="bi bi-collection-fill d-lg-block text-center fs-6"></i>
+                                    <span>Tracks</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="/academy" class="nav-link top-menu-tile {% if active_nav == 'academy' %}active{% endif %}">
+                                    <i class="bi bi-play-btn-fill text-danger d-lg-block text-center fs-6"></i>
+                                    <span>Stream Academy</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="/roadmap" class="nav-link top-menu-tile {% if active_nav == 'roadmap' %}active{% endif %}">
+                                    <i class="bi bi-calendar3-range d-lg-block text-center fs-6"></i>
+                                    <span>35-Day Plan</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="/certifications" class="nav-link top-menu-tile {% if active_nav == 'certifications' %}active{% endif %}">
+                                    <i class="bi bi-award-fill text-warning d-lg-block text-center fs-6"></i>
+                                    <span>Certifications</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="/resources" class="nav-link top-menu-tile {% if active_nav == 'resources' %}active{% endif %}">
+                                    <i class="bi bi-globe2 text-info d-lg-block text-center fs-6"></i>
+                                    <span>Resources</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="/architecture-lab" class="nav-link top-menu-tile {% if active_nav == 'architecture_lab' %}active{% endif %}">
+                                    <i class="bi bi-compass-fill text-success d-lg-block text-center fs-6"></i>
+                                    <span>FDE &amp; Arch Lab</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="/settings" class="nav-link top-menu-tile {% if active_nav == 'settings' %}active{% endif %}">
+                                    <i class="bi bi-sliders d-lg-block text-center fs-6"></i>
+                                    <span>Settings</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="col d-none d-xl-flex align-items-center justify-content-end gap-2">
+                        <a href="/academy" class="btn btn-sm btn-danger">
+                            <i class="bi bi-play-circle-fill me-1"></i>Continue Streaming
+                        </a>
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="openMlBotHeaderBtn">
+                            <i class="bi bi-robot me-1"></i>Ask Proxy ML Studio
+                        </button>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main White-Theme Workspace -->
+    <main class="container-fluid px-3 px-lg-4 py-4 flex-grow-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-white border-top px-4 py-3 small text-secondary d-flex flex-wrap justify-content-between gap-2">
+        <span><strong>{{ app_title }}</strong> &mdash; {{ app_subtitle }}</span>
+        <span>White Studio Theme &bull; Netflix-Inspired Official YouTube Streaming &bull; Proxy ML Studio RAG Assistant</span>
+    </footer>
+</div>
+
+<!-- Toast Notification Container -->
+<div class="toast-container position-fixed bottom-0 start-0 p-3" id="toastContainer"></div>
+
+<!-- Global Theater Video Player Modal -->
+<div class="modal fade" id="videoPlayerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content bg-white text-dark">
+            <div class="modal-header">
+                <div>
+                    <span class="badge bg-danger me-2">NOW STREAMING</span>
+                    <h5 class="modal-title d-inline mb-0" id="modalVideoTitle">Video Player</h5>
+                    <div class="small text-secondary" id="modalVideoMeta"></div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0 bg-black">
+                <div class="ratio ratio-16x9" id="modalPlayerWrapper"></div>
+                <div id="modalEmbedFallback" class="p-4 text-center bg-white d-none">
+                    <i class="bi bi-exclamation-triangle-fill text-warning fs-1 mb-2 d-block"></i>
+                    <p class="mb-3">Embedding is restricted for this item. Open it directly on YouTube:</p>
+                    <a href="#" target="_blank" rel="noopener noreferrer" id="modalFallbackLink" class="btn btn-danger">
+                        <i class="bi bi-youtube me-1"></i> Open on YouTube
+                    </a>
+                </div>
+            </div>
+            <div class="modal-footer justify-content-between">
+                <div class="d-flex align-items-center gap-3 flex-grow-1">
+                    <span class="small text-secondary">Watch Progress:</span>
+                    <div class="progress flex-grow-1" style="max-width: 240px; height: 10px;">
+                        <div class="progress-bar bg-success" id="modalWatchBar" style="width: 0%"></div>
+                    </div>
+                    <span class="small fw-semibold" id="modalWatchPct">0%</span>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="#" target="_blank" rel="noopener noreferrer" id="modalExternalYtBtn" class="btn btn-outline-danger btn-sm">
+                        <i class="bi bi-box-arrow-up-right me-1"></i>Open on YouTube
+                    </a>
+                    <button type="button" class="btn btn-success btn-sm" id="modalMarkCompleteBtn">
+                        <i class="bi bi-check2-circle me-1"></i>Mark Completed
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bottom-Right Dynamic Proxy ML Studio Live Chat Bot -->
+<div class="ml-bot-container" id="mlStudioBotRoot">
+    <button class="btn btn-primary ml-bot-launcher shadow-lg d-flex align-items-center gap-2" id="mlBotToggleBtn" type="button">
+        <span class="ml-bot-pulse"></span>
+        <i class="bi bi-stars"></i>
+        <span class="fw-semibold">Proxy ML Studio AI</span>
+        <span class="badge bg-white text-primary xsmall">Live RAG</span>
+    </button>
+
+    <div class="card ml-bot-window shadow-lg d-none" id="mlBotWindow">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-2 px-3">
+            <div>
+                <div class="fw-bold small d-flex align-items-center gap-2">
+                    <span class="ml-bot-pulse bg-success"></span>
+                    Proxy ML Studio Assistant
+                </div>
+                <div class="xsmall opacity-75">Google ML / RAG / LLM JSON &bull; Grounded Live Chat</div>
+            </div>
+            <button type="button" class="btn-close btn-close-white btn-sm" id="mlBotCloseBtn" aria-label="Close Chat"></button>
+        </div>
+
+        <div class="card-body ml-bot-messages p-3" id="mlBotMessages">
+            <div class="ml-msg ml-msg-bot mb-2">
+                <div class="xsmall fw-bold text-primary mb-1">Proxy ML Studio RAG &bull; Online</div>
+                <div class="small">
+                    Ask me anything about <strong>Data Engineering</strong>, <strong>Microsoft Foundry</strong>, <strong>RAG &amp; Vector Search</strong>,
+                    <strong>LLMs &amp; MCP Agents</strong>, <strong>FDE Case Studies</strong>, or <strong>Certifications (DP-700 / AI-103 / AZ-305)</strong>.
+                </div>
+                <div class="d-flex flex-wrap gap-1 mt-2">
+                    <button type="button" class="btn btn-xs btn-outline-primary ml-quick-prompt" data-prompt="Compare Microsoft Fabric vs Azure Databricks">Fabric vs Databricks</button>
+                    <button type="button" class="btn btn-xs btn-outline-primary ml-quick-prompt" data-prompt="What replaced DP-203, AI-900, AI-102, and AZ-204?">Retired Certs</button>
+                    <button type="button" class="btn btn-xs btn-outline-primary ml-quick-prompt" data-prompt="Explain Permission-Aware Hybrid RAG and reranking">Hybrid RAG</button>
+                    <button type="button" class="btn btn-xs btn-outline-primary ml-quick-prompt" data-prompt="What should I study on Days 1 to 3?">Days 1-3 Plan</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-footer bg-white p-2 border-top">
+            <form id="mlBotForm" class="d-flex gap-2">
+                <input type="text" id="mlBotInput" class="form-control form-control-sm" placeholder="Ask Proxy ML Studio (RAG, LLM, Fabric, FDE)..." autocomplete="off">
+                <button type="submit" class="btn btn-primary btn-sm px-3" id="mlBotSendBtn">
+                    <i class="bi bi-send-fill"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script src="/static/js/app.js"></script>
+<script src="/static/js/youtube_player.js"></script>
+<script src="/static/js/ml_studio_bot.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}35-Day Roadmap — {{ app_title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <span class="badge bg-primary-subtle text-primary-emphasis mb-1">DAILY STUDY PLANNER ({{ daily_target }} HOURS / DAY)</span>
+        <h1 class="h3 fw-bold mb-1"><i class="bi bi-calendar3-range text-primary me-2"></i>Personalized 35-Day Career Transformation Roadmap</h1>
+        <p class="text-secondary mb-0">
+            Completed <strong>{{ completed_days }} / {{ total_days }} days</strong> &bull; <strong>{{ total_hours_logged }} hours</strong> logged across 5 structured weeks.
+        </p>
+    </div>
+    <a href="/settings" class="btn btn-sm btn-outline-secondary"><i class="bi bi-clock me-1"></i>Customize Daily Hours</a>
+</div>
+
+<!-- Week Selector -->
+<ul class="nav nav-pills gap-2 mb-4">
+    <li class="nav-item"><a href="/roadmap" class="nav-link {% if week_filter == 0 %}active{% endif %}">All 35 Days</a></li>
+    <li class="nav-item"><a href="/roadmap?week=1" class="nav-link {% if week_filter == 1 %}active{% endif %}">Week 1: DE Foundations</a></li>
+    <li class="nav-item"><a href="/roadmap?week=2" class="nav-link {% if week_filter == 2 %}active{% endif %}">Week 2: Spark, Fabric &amp; Stack</a></li>
+    <li class="nav-item"><a href="/roadmap?week=3" class="nav-link {% if week_filter == 3 %}active{% endif %}">Week 3: Foundry &amp; RAG</a></li>
+    <li class="nav-item"><a href="/roadmap?week=4" class="nav-link {% if week_filter == 4 %}active{% endif %}">Week 4: Agents &amp; LLMOps</a></li>
+    <li class="nav-item"><a href="/roadmap?week=5" class="nav-link {% if week_filter == 5 %}active{% endif %}">Week 5: FDE &amp; Launch</a></li>
+</ul>
+
+<div class="d-flex flex-column gap-3">
+    {% for day in days %}
+    <div class="card academy-card p-3 p-lg-4 {% if day.is_completed %}border-success{% endif %}" id="day-{{ day.day_number }}">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-2">
+            <div>
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                    <span class="badge bg-primary">DAY {{ day.day_number }}</span>
+                    <span class="badge bg-body-secondary text-secondary-emphasis">{{ day.week_title }}</span>
+                    <span class="badge bg-info-subtle text-info-emphasis">{{ day.estimated_hours }}h Planned</span>
+                </div>
+                <h2 class="h5 fw-bold mb-1">{{ day.title }}</h2>
+                <p class="small text-secondary mb-0">{{ day.focus_summary }}</p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <div class="input-group input-group-sm" style="width: 135px;">
+                    <span class="input-group-text">Hrs</span>
+                    <input type="number" step="0.5" min="0" max="16" value="{{ day.hours_logged }}" class="form-control roadmap-hours-input" data-day="{{ day.day_number }}">
+                </div>
+                <button
+                    class="btn btn-sm {% if day.is_completed %}btn-success{% else %}btn-outline-success{% endif %} roadmap-complete-btn"
+                    data-day="{{ day.day_number }}"
+                    data-completed="{{ 'true' if day.is_completed else 'false' }}">
+                    <i class="bi {% if day.is_completed %}bi-check-circle-fill{% else %}bi-circle{% endif %} me-1"></i>
+                    {% if day.is_completed %}Done{% else %}Complete{% endif %}
+                </button>
+            </div>
+        </div>
+
+        <!-- 3-Hour Daily Schedule Blocks -->
+        <div class="row g-2 my-2">
+            {% for block in day.schedule_blocks %}
+            <div class="col-md-4">
+                <div class="p-2 rounded border border-secondary-subtle h-100 small">
+                    <div class="fw-semibold text-info">{{ block.duration }} &bull; {{ block.mode }}</div>
+                    <div class="text-secondary">{{ block.activity }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top border-secondary-subtle">
+            <div class="d-flex flex-wrap align-items-center gap-2 small">
+                <span class="text-success fw-semibold"><i class="bi bi-flag-fill me-1"></i>Deliverable:</span>
+                <span class="text-secondary">{{ day.deliverable }}</span>
+            </div>
+            <div class="d-flex flex-wrap gap-1">
+                {% for mod_slug in day.module_slugs %}
+                <a href="/modules/{{ mod_slug }}" class="btn btn-xs btn-outline-primary">Module: {{ mod_slug }}</a>
+                {% endfor %}
+                {% for cert_code in day.cert_codes %}
+                <a href="/certifications#cert-{{ cert_code }}" class="btn btn-xs btn-outline-warning">{{ cert_code }}</a>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="mt-2 d-flex gap-2">
+            <input type="text" class="form-control form-control-sm roadmap-notes-input" data-day="{{ day.day_number }}" value="{{ day.notes }}" placeholder="Day {{ day.day_number }} reflection or key takeaway...">
+            <button class="btn btn-sm btn-outline-secondary save-roadmap-note-btn" data-day="{{ day.day_number }}">Save Note</button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

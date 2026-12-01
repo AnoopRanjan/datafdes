@@ -1,0 +1,478 @@
+{% extends "base.html" %}
+{% block title %}{{ module.title }} — {{ app_title }}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="/tracks">Tracks</a></li>
+        <li class="breadcrumb-item"><a href="/tracks/{{ track.slug }}">{{ track.name }}</a></li>
+        <li class="breadcrumb-item active">{{ module.title }}</li>
+    </ol>
+</nav>
+
+<!-- Module Header -->
+<div class="card academy-card p-4 mb-4" style="border-top: 3px solid {{ track.color }};">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="badge" style="background-color: {{ track.color }}22; color: {{ track.color }};">{{ track.name }}</span>
+                <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ module.difficulty }}</span>
+                <span class="badge bg-info-subtle text-info-emphasis">{{ module.estimated_hours }}h Study</span>
+            </div>
+            <h1 class="h3 fw-bold mb-1">{{ module.title }}</h1>
+            <p class="text-secondary mb-0">{{ module.subtitle }}</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button
+                class="btn {% if module.is_completed %}btn-success{% else %}btn-outline-success{% endif %}"
+                id="toggleModuleCompleteBtn"
+                data-module-slug="{{ module.slug }}"
+                data-completed="{{ 'true' if module.is_completed else 'false' }}">
+                <i class="bi {% if module.is_completed %}bi-check-circle-fill{% else %}bi-circle{% endif %} me-1"></i>
+                {% if module.is_completed %}Completed{% else %}Mark Module Complete{% endif %}
+            </button>
+        </div>
+    </div>
+
+    <!-- .NET & Azure Architect Bridge -->
+    {% if module.architect_bridge %}
+    <div class="architect-bridge mt-3 p-3 rounded-3">
+        <div class="fw-bold small text-info mb-1">
+            <i class="bi bi-arrow-left-right me-1"></i>13.5-Year .NET &amp; Azure Architect Bridge
+        </div>
+        <div class="small">{{ module.architect_bridge }}</div>
+    </div>
+    {% endif %}
+
+    <!-- Covered Topics -->
+    <div class="mt-3">
+        <div class="small fw-semibold text-secondary mb-2">Topics Covered in This Module:</div>
+        <div class="d-flex flex-wrap gap-1">
+            {% for topic in module.topics %}
+            <span class="badge bg-light text-dark border fw-normal">{{ topic }}</span>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- YOUTUBE VIDEO LEARNING ACADEMY FOR THIS TOPIC (ALL VIDEOS EMBEDDED CLOSE TO TITLE) -->
+<section class="card academy-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <span class="badge bg-danger-subtle text-danger-emphasis mb-1">OFFICIAL YOUTUBE VIDEO LEARNING ACADEMY</span>
+            <h2 class="h4 fw-bold mb-0"><i class="bi bi-youtube text-danger me-2"></i>Embedded Official Videos &amp; Playlists</h2>
+        </div>
+        <a href="/academy?q={{ module.title | urlencode }}" class="btn btn-sm btn-outline-danger">
+            Open Full Video Academy <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    {% if primary_video %}
+    <div class="p-3 rounded-3 border border-primary-subtle mb-4">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+            <span class="badge bg-primary">Recommended Primary Video</span>
+            {% if primary_video.channel_classification == 'official' %}
+            <span class="badge bg-success"><i class="bi bi-patch-check-fill me-1"></i>Official Channel</span>
+            {% else %}
+            <span class="badge bg-info-subtle text-info-emphasis">Independent Educator</span>
+            {% endif %}
+            <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ primary_video.difficulty }}</span>
+            <span class="small text-secondary ms-auto">
+                <i class="bi bi-person-video3 me-1"></i><strong>{{ primary_video.channel_name }}</strong>
+                &bull; {{ primary_video.duration }} &bull; {{ primary_video.published_date }}
+            </span>
+        </div>
+
+        <!-- Title + Embedded Player Directly Below Title -->
+        <h3 class="h5 fw-bold mb-2">{{ primary_video.title }}</h3>
+        <div class="row g-3 align-items-start">
+            <div class="col-lg-8">
+                <div class="ratio ratio-16x9 rounded-3 overflow-hidden border border-secondary-subtle bg-black">
+                    {% if primary_video.embeddable and (primary_video.youtube_id or primary_video.playlist_id) %}
+                    <iframe
+                        class="yt-stream-frame inline-yt-iframe inline-yt-player"
+                        id="inlinePlayer-{{ primary_video.id }}"
+                        data-video-db-id="{{ primary_video.id }}"
+                        data-youtube-id="{{ primary_video.youtube_id or '' }}"
+                        data-playlist-id="{{ primary_video.playlist_id or '' }}"
+                        src="{% if primary_video.youtube_id %}https://www.youtube.com/embed/{{ primary_video.youtube_id }}?rel=0&modestbranding=1&enablejsapi=1{% if primary_video.playlist_id %}&list={{ primary_video.playlist_id }}{% endif %}{% else %}https://www.youtube.com/embed/videoseries?list={{ primary_video.playlist_id }}&rel=0&enablejsapi=1{% endif %}"
+                        title="{{ primary_video.title }}"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowfullscreen
+                    ></iframe>
+                    {% else %}
+                    <div class="d-flex flex-column justify-content-center align-items-center text-center p-4 bg-light">
+                        <img src="{{ primary_video.thumbnail_url }}" alt="{{ primary_video.title }}" class="img-fluid rounded mb-3" style="max-height: 180px;">
+                        <a href="{{ primary_video.youtube_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-danger">
+                            <i class="bi bi-youtube me-1"></i>Open on YouTube
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+                <div id="inlineFallback-{{ primary_video.id }}" class="alert alert-warning mt-2 d-none">
+                    <i class="bi bi-exclamation-triangle me-1"></i>Embedding restricted by uploader.
+                    <a href="{{ primary_video.youtube_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-danger ms-2">
+                        Open on YouTube
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-4 d-flex flex-column h-100">
+                {% if primary_video.learning_objectives %}
+                <div class="mb-3">
+                    <div class="xsmall text-uppercase fw-bold text-secondary mb-1">Learning Objectives</div>
+                    <ul class="small mb-0 ps-3">
+                        {% for obj in primary_video.learning_objectives %}
+                        <li>{{ obj }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between xsmall mb-1">
+                        <span>Watch Progress</span>
+                        <span id="videoPctLabel-{{ primary_video.id }}">{{ primary_video.watch_progress }}%</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-success" id="videoProgressBar-{{ primary_video.id }}" style="width: {{ primary_video.watch_progress }}%"></div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button
+                        class="btn btn-sm {% if primary_video.is_completed %}btn-success{% else %}btn-outline-success{% endif %} video-complete-btn"
+                        data-video-id="{{ primary_video.id }}"
+                        data-completed="{{ 'true' if primary_video.is_completed else 'false' }}">
+                        <i class="bi bi-check2-circle me-1"></i>{% if primary_video.is_completed %}Completed{% else %}Mark as Completed{% endif %}
+                    </button>
+                    <button
+                        class="btn btn-sm {% if primary_video.is_bookmarked %}btn-warning{% else %}btn-outline-warning{% endif %} video-bookmark-btn"
+                        data-video-id="{{ primary_video.id }}"
+                        data-bookmarked="{{ 'true' if primary_video.is_bookmarked else 'false' }}">
+                        <i class="bi bi-bookmark{% if primary_video.is_bookmarked %}-fill{% endif %} me-1"></i>Bookmark
+                    </button>
+                    <a href="{{ primary_video.youtube_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-danger">
+                        <i class="bi bi-box-arrow-up-right me-1"></i>Open on YouTube
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Recommended Complete Playlist & Additional Videos (All Embedded Directly Below Title) -->
+    <div class="row g-3">
+        {% if playlist_video %}
+        <div class="col-lg-6">
+            <div class="p-3 rounded-3 border border-info-subtle h-100 d-flex flex-column">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-1">
+                    <span class="badge bg-info text-dark"><i class="bi bi-collection-play-fill me-1"></i>Recommended Complete Playlist</span>
+                    {% if playlist_video.channel_classification == 'official' %}
+                    <span class="badge bg-success"><i class="bi bi-patch-check-fill me-1"></i>Official Channel</span>
+                    {% else %}
+                    <span class="badge bg-secondary">Independent Educator</span>
+                    {% endif %}
+                </div>
+                <h4 class="h6 fw-bold mb-1">{{ playlist_video.title }}</h4>
+                <div class="xsmall text-secondary mb-2">{{ playlist_video.channel_name }} &bull; {{ playlist_video.duration }} &bull; {{ playlist_video.published_date }}</div>
+
+                <div class="ratio ratio-16x9 rounded-3 overflow-hidden border border-secondary-subtle bg-black mb-2">
+                    {% if playlist_video.embeddable and (playlist_video.youtube_id or playlist_video.playlist_id) %}
+                    <iframe
+                        class="yt-stream-frame inline-yt-iframe inline-yt-player"
+                        id="inlinePlayer-{{ playlist_video.id }}"
+                        data-video-db-id="{{ playlist_video.id }}"
+                        data-youtube-id="{{ playlist_video.youtube_id or '' }}"
+                        data-playlist-id="{{ playlist_video.playlist_id or '' }}"
+                        src="{% if playlist_video.youtube_id %}https://www.youtube.com/embed/{{ playlist_video.youtube_id }}?rel=0&modestbranding=1&enablejsapi=1{% if playlist_video.playlist_id %}&list={{ playlist_video.playlist_id }}{% endif %}{% else %}https://www.youtube.com/embed/videoseries?list={{ playlist_video.playlist_id }}&rel=0&enablejsapi=1{% endif %}"
+                        title="{{ playlist_video.title }}"
+                        loading="lazy"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowfullscreen
+                    ></iframe>
+                    {% else %}
+                    <div class="d-flex flex-column justify-content-center align-items-center p-3 text-center bg-light">
+                        <a href="{{ playlist_video.youtube_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-danger btn-sm">Open on YouTube</a>
+                    </div>
+                    {% endif %}
+                </div>
+                <div id="inlineFallback-{{ playlist_video.id }}" class="alert alert-warning py-1 px-2 xsmall mb-2 d-none">
+                    Embedding disabled. <a href="{{ playlist_video.youtube_url }}" target="_blank" rel="noopener noreferrer">Open on YouTube</a>
+                </div>
+
+                <div class="d-flex justify-content-between xsmall mb-1">
+                    <span>Watch Progress</span>
+                    <span id="videoPctLabel-{{ playlist_video.id }}">{{ playlist_video.watch_progress }}%</span>
+                </div>
+                <div class="progress mb-2" style="height: 6px;">
+                    <div class="progress-bar bg-success" id="videoProgressBar-{{ playlist_video.id }}" style="width: {{ playlist_video.watch_progress }}%"></div>
+                </div>
+
+                <div class="mt-auto d-flex flex-wrap gap-2 pt-1">
+                    <button class="btn btn-sm {% if playlist_video.is_completed %}btn-success{% else %}btn-outline-success{% endif %} video-complete-btn"
+                        data-video-id="{{ playlist_video.id }}"
+                        data-completed="{{ 'true' if playlist_video.is_completed else 'false' }}">
+                        <i class="bi bi-check2-circle me-1"></i>Completed
+                    </button>
+                    <button class="btn btn-sm {% if playlist_video.is_bookmarked %}btn-warning{% else %}btn-outline-warning{% endif %} video-bookmark-btn"
+                        data-video-id="{{ playlist_video.id }}"
+                        data-bookmarked="{{ 'true' if playlist_video.is_bookmarked else 'false' }}">
+                        <i class="bi bi-bookmark{% if playlist_video.is_bookmarked %}-fill{% endif %}"></i>
+                    </button>
+                    <a href="{{ playlist_video.youtube_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-danger ms-auto">
+                        <i class="bi bi-box-arrow-up-right me-1"></i>Open on YouTube
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% for vid in additional_videos %}
+        <div class="col-lg-6">
+            <div class="p-3 rounded-3 border border-secondary-subtle h-100 d-flex flex-column">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-1 mb-1">
+                    <span class="badge bg-secondary-subtle text-secondary-emphasis">Additional Official Video</span>
+                    {% if vid.channel_classification == 'official' %}
+                    <span class="badge bg-success"><i class="bi bi-patch-check-fill me-1"></i>Official Channel</span>
+                    {% else %}
+                    <span class="badge bg-info-subtle text-info-emphasis">Independent Educator</span>
+                    {% endif %}
+                </div>
+                <h4 class="h6 fw-bold mb-1">{{ vid.title }}</h4>
+                <div class="xsmall text-secondary mb-2">{{ vid.channel_name }} &bull; {{ vid.duration }} &bull; {{ vid.difficulty }}</div>
+
+                <div class="ratio ratio-16x9 rounded-3 overflow-hidden border border-secondary-subtle bg-black mb-2">
+                    {% if vid.embeddable and (vid.youtube_id or vid.playlist_id) %}
+                    <iframe
+                        class="yt-stream-frame inline-yt-iframe inline-yt-player"
+                        id="inlinePlayer-{{ vid.id }}"
+                        data-video-db-id="{{ vid.id }}"
+                        data-youtube-id="{{ vid.youtube_id or '' }}"
+                        data-playlist-id="{{ vid.playlist_id or '' }}"
+                        src="{% if vid.youtube_id %}https://www.youtube.com/embed/{{ vid.youtube_id }}?rel=0&modestbranding=1&enablejsapi=1{% if vid.playlist_id %}&list={{ vid.playlist_id }}{% endif %}{% else %}https://www.youtube.com/embed/videoseries?list={{ vid.playlist_id }}&rel=0&enablejsapi=1{% endif %}"
+                        title="{{ vid.title }}"
+                        loading="lazy"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowfullscreen
+                    ></iframe>
+                    {% else %}
+                    <div class="d-flex flex-column justify-content-center align-items-center p-3 text-center bg-light">
+                        <a href="{{ vid.youtube_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-danger btn-sm">Open on YouTube</a>
+                    </div>
+                    {% endif %}
+                </div>
+                <div id="inlineFallback-{{ vid.id }}" class="alert alert-warning py-1 px-2 xsmall mb-2 d-none">
+                    Embedding disabled. <a href="{{ vid.youtube_url }}" target="_blank" rel="noopener noreferrer">Open on YouTube</a>
+                </div>
+
+                <div class="d-flex justify-content-between xsmall mb-1">
+                    <span>Watch Progress</span>
+                    <span id="videoPctLabel-{{ vid.id }}">{{ vid.watch_progress }}%</span>
+                </div>
+                <div class="progress mb-2" style="height: 6px;">
+                    <div class="progress-bar bg-success" id="videoProgressBar-{{ vid.id }}" style="width: {{ vid.watch_progress }}%"></div>
+                </div>
+
+                <div class="mt-auto d-flex flex-wrap gap-2 pt-1">
+                    <button class="btn btn-sm {% if vid.is_completed %}btn-success{% else %}btn-outline-success{% endif %} video-complete-btn"
+                        data-video-id="{{ vid.id }}"
+                        data-completed="{{ 'true' if vid.is_completed else 'false' }}">
+                        <i class="bi bi-check2-circle me-1"></i>Completed
+                    </button>
+                    <button class="btn btn-sm {% if vid.is_bookmarked %}btn-warning{% else %}btn-outline-warning{% endif %} video-bookmark-btn"
+                        data-video-id="{{ vid.id }}"
+                        data-bookmarked="{{ 'true' if vid.is_bookmarked else 'false' }}">
+                        <i class="bi bi-bookmark{% if vid.is_bookmarked %}-fill{% endif %}"></i>
+                    </button>
+                    <a href="{{ vid.youtube_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-danger ms-auto">
+                        <i class="bi bi-box-arrow-up-right me-1"></i>Open on YouTube
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Topic-Specific YouTube Search Links -->
+    <div class="mt-3 pt-3 border-top border-secondary-subtle d-flex flex-wrap align-items-center gap-2">
+        <span class="small text-secondary fw-semibold">Topic Search Links:</span>
+        {% for sl in search_links %}
+        <a href="{{ sl.url }}" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-outline-secondary">
+            <i class="bi bi-search me-1"></i>{{ sl.label }}
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Architecture Diagram + Deep Dive Content -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        {% for sec in module.content_sections %}
+        <div class="card academy-card p-4 mb-3">
+            <h2 class="h5 fw-bold text-info mb-2">{{ sec.heading }}</h2>
+            <p class="mb-2">{{ sec.body }}</p>
+            {% if sec.bullets %}
+            <ul class="mb-0 text-secondary small">
+                {% for b in sec.bullets %}
+                <li class="mb-1">{{ b }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        {% if module.fde_case_study %}
+        <div class="card academy-card p-4 mb-3 border-success">
+            <span class="badge bg-success mb-2 align-self-start">FDE REALISTIC CUSTOMER PROBLEM &rarr; WORKING SOLUTION</span>
+            <h2 class="h5 fw-bold mb-2">{{ module.fde_case_study.title }}</h2>
+            <div class="small text-info mb-2"><strong>Customer Profile:</strong> {{ module.fde_case_study.customer_profile }}</div>
+            <p class="small mb-2"><strong>Business Problem:</strong> {{ module.fde_case_study.business_problem }}</p>
+            <div class="small mb-2">
+                <strong>Discovery Findings:</strong>
+                <ul class="mb-0 text-secondary">
+                    {% for item in module.fde_case_study.discovery_findings %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <p class="small mb-2"><strong>Working Technical Solution:</strong> {{ module.fde_case_study.working_solution }}</p>
+            <div class="alert alert-success py-2 px-3 small mb-0">
+                <strong>Measured Outcome:</strong> {{ module.fde_case_study.outcome }}
+            </div>
+        </div>
+        {% endif %}
+
+        {% for ex in module.code_examples %}
+        <div class="card academy-card p-4 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h3 class="h6 fw-bold mb-0"><i class="bi bi-code-square text-warning me-2"></i>{{ ex.title }}</h3>
+                <span class="badge bg-secondary">{{ ex.language }}</span>
+            </div>
+            <pre class="code-block p-3 rounded-3 mb-0"><code>{{ ex.code }}</code></pre>
+        </div>
+        {% endfor %}
+
+        {% if module.decision_matrix %}
+        <div class="card academy-card p-4 mb-3">
+            <h3 class="h5 fw-bold mb-3"><i class="bi bi-signpost-split text-info me-2"></i>Enterprise Architecture Selection Matrix</h3>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Enterprise Customer Scenario</th>
+                            <th>Recommended Technology / Pattern</th>
+                            <th>Architectural Rationale</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in module.decision_matrix %}
+                        <tr>
+                            <td class="small">{{ row.scenario }}</td>
+                            <td><span class="badge bg-info-subtle text-info-emphasis">{{ row.recommended }}</span></td>
+                            <td class="small text-secondary">{{ row.rationale }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Right Rail: Mermaid Architecture, Quiz, Notes, Resources, Certs -->
+    <div class="col-lg-4">
+        {% if module.mermaid_diagram %}
+        <div class="card academy-card p-3 mb-3">
+            <h3 class="h6 fw-bold mb-2"><i class="bi bi-diagram-3 text-info me-2"></i>Reference Architecture</h3>
+            <div class="mermaid bg-body-tertiary rounded-3 p-2 text-center">{{ module.mermaid_diagram }}</div>
+        </div>
+        {% endif %}
+
+        {% if module.quiz_questions %}
+        <div class="card academy-card p-3 mb-3" id="quizCard" data-module-slug="{{ module.slug }}">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h3 class="h6 fw-bold mb-0"><i class="bi bi-patch-question-fill text-warning me-2"></i>Architect Knowledge Check</h3>
+                <span class="badge bg-warning-subtle text-warning-emphasis" id="quizScoreBadge">Best: {{ module.quiz_score }}%</span>
+            </div>
+            {% for q in module.quiz_questions %}
+            {% set q_idx = loop.index0 %}
+            <div class="mb-3 pb-2 border-bottom border-secondary-subtle quiz-question" data-answer="{{ q.answer_index }}" data-explanation="{{ q.explanation }}">
+                <div class="small fw-semibold mb-2">{{ loop.index }}. {{ q.question }}</div>
+                {% for opt in q.options %}
+                <div class="form-check small">
+                    <input class="form-check-input" type="radio" name="q_{{ q_idx }}" id="q_{{ q_idx }}_{{ loop.index0 }}" value="{{ loop.index0 }}">
+                    <label class="form-check-label" for="q_{{ q_idx }}_{{ loop.index0 }}">{{ opt }}</label>
+                </div>
+                {% endfor %}
+                <div class="quiz-feedback xsmall mt-1 d-none"></div>
+            </div>
+            {% endfor %}
+            <button class="btn btn-warning btn-sm w-100" id="submitQuizBtn">Check Answers &amp; Save Score</button>
+        </div>
+        {% endif %}
+
+        <div class="card academy-card p-3 mb-3">
+            <h3 class="h6 fw-bold mb-2"><i class="bi bi-journal-code text-success me-2"></i>Architect Study Notes</h3>
+            <textarea id="moduleNotesInput" class="form-control form-control-sm mb-2" rows="4" placeholder="Capture customer analogies, CLI commands, or interview bullets...">{{ module.notes }}</textarea>
+            <button class="btn btn-sm btn-outline-success w-100" id="saveNotesBtn" data-module-slug="{{ module.slug }}">Save Notes</button>
+        </div>
+
+        {% if certs %}
+        <div class="card academy-card p-3 mb-3">
+            <h3 class="h6 fw-bold mb-2"><i class="bi bi-award text-warning me-2"></i>Mapped Certifications</h3>
+            <div class="d-flex flex-column gap-2">
+                {% for c in certs %}
+                <a href="/certifications#cert-{{ c.code }}" class="text-decoration-none p-2 rounded border border-secondary-subtle d-flex justify-content-between align-items-center">
+                    <span class="small fw-semibold">{{ c.code }}</span>
+                    <span class="badge {% if c.status == 'active' %}bg-success{% else %}bg-secondary{% endif %}">{{ c.status|upper }}</span>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if resources %}
+        <div class="card academy-card p-3">
+            <h3 class="h6 fw-bold mb-2"><i class="bi bi-book text-info me-2"></i>Official Documentation</h3>
+            <div class="d-flex flex-column gap-2">
+                {% for r in resources %}
+                <a href="{{ r.official_url }}" target="_blank" rel="noopener noreferrer" class="small text-decoration-none">
+                    <i class="bi bi-box-arrow-up-right me-1"></i>{{ r.title }}
+                    <span class="text-secondary d-block xsmall">{{ r.publisher }} &bull; {{ r.estimated_duration }}</span>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Module Prev / Next Navigation -->
+<div class="d-flex justify-content-between">
+    {% if prev_module %}
+    <a href="/modules/{{ prev_module.slug }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>{{ prev_module.title }}
+    </a>
+    {% else %}
+    <span></span>
+    {% endif %}
+    {% if next_module %}
+    <a href="/modules/{{ next_module.slug }}" class="btn btn-primary">
+        Next: {{ next_module.title }} <i class="bi bi-arrow-right ms-1"></i>
+    </a>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    if (window.mermaid) {
+        mermaid.initialize({ startOnLoad: true, theme: "default" });
+    }
+});
+</script>
+{% endblock %}

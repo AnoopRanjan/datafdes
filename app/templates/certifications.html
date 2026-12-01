@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Certification Learning Hub — {{ app_title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <span class="badge bg-warning-subtle text-warning-emphasis mb-1">VALIDATED 2025–2026 EXAM PORTFOLIO</span>
+        <h1 class="h3 fw-bold mb-1"><i class="bi bi-award-fill text-warning me-2"></i>Microsoft &amp; Databricks Certification Hub</h1>
+        <p class="text-secondary mb-0">
+            Active certifications ({{ active_count }}) mapped alongside retired legacy exams ({{ retired_count }}) with verified replacement paths.
+        </p>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card academy-card p-3 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="btn-group btn-group-sm" role="group">
+            <a href="/certifications?status=all&provider={{ provider_filter }}" class="btn {% if status_filter == 'all' %}btn-primary{% else %}btn-outline-secondary{% endif %}">All Exams</a>
+            <a href="/certifications?status=active&provider={{ provider_filter }}" class="btn {% if status_filter == 'active' %}btn-success{% else %}btn-outline-secondary{% endif %}">Active Only ({{ active_count }})</a>
+            <a href="/certifications?status=retired&provider={{ provider_filter }}" class="btn {% if status_filter == 'retired' %}btn-secondary{% else %}btn-outline-secondary{% endif %}">Retired / Historical ({{ retired_count }})</a>
+        </div>
+        <div class="btn-group btn-group-sm" role="group">
+            <a href="/certifications?status={{ status_filter }}&provider=all" class="btn {% if provider_filter == 'all' %}btn-info text-dark{% else %}btn-outline-secondary{% endif %}">All Providers</a>
+            <a href="/certifications?status={{ status_filter }}&provider=Microsoft" class="btn {% if provider_filter == 'Microsoft' %}btn-info text-dark{% else %}btn-outline-secondary{% endif %}">Microsoft</a>
+            <a href="/certifications?status={{ status_filter }}&provider=GitHub" class="btn {% if provider_filter == 'GitHub' %}btn-info text-dark{% else %}btn-outline-secondary{% endif %}">GitHub</a>
+            <a href="/certifications?status={{ status_filter }}&provider=Databricks" class="btn {% if provider_filter == 'Databricks' %}btn-info text-dark{% else %}btn-outline-secondary{% endif %}">Databricks</a>
+        </div>
+    </div>
+</div>
+
+<!-- Certification Cards -->
+<div class="row g-3">
+    {% for cert in certs %}
+    <div class="col-12" id="cert-{{ cert.code }}">
+        <div class="card academy-card p-4 {% if cert.status == 'retired' %}opacity-75 border-secondary{% endif %}">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+                <div>
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                        <span class="badge bg-info text-dark fw-bold">{{ cert.code }}</span>
+                        <span class="badge bg-body-secondary text-secondary-emphasis">{{ cert.provider }} &bull; {{ cert.role_level }}</span>
+                        {% if cert.status == 'active' %}
+                        <span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i>ACTIVE</span>
+                        {% else %}
+                        <span class="badge bg-danger"><i class="bi bi-archive-fill me-1"></i>RETIRED ({{ cert.retirement_date }})</span>
+                        {% if cert.replacement_code %}
+                        <a href="#cert-{{ cert.replacement_code }}" class="badge bg-warning text-dark text-decoration-none">
+                            Replaced by &rarr; {{ cert.replacement_code }}
+                        </a>
+                        {% endif %}
+                        {% endif %}
+                    </div>
+                    <h2 class="h5 fw-bold mb-1">{{ cert.name }}</h2>
+                    <p class="small text-secondary mb-0">{{ cert.status_note }}</p>
+                </div>
+                <div class="text-end" style="min-width: 150px;">
+                    <div class="xsmall text-secondary mb-1">Exam Readiness</div>
+                    <div class="h5 fw-bold mb-1" id="certPct-{{ cert.code }}">{{ cert.progress_pct }}%</div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-warning" id="certBar-{{ cert.code }}" style="width: {{ cert.progress_pct }}%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <!-- Skills Measured Checklist -->
+                <div class="col-lg-6">
+                    <div class="p-3 rounded-3 border border-secondary-subtle h-100">
+                        <div class="small fw-bold text-info mb-2">Skills Measured Checklist</div>
+                        {% for skill in cert.skills_measured %}
+                        <div class="form-check small mb-2">
+                            <input
+                                class="form-check-input cert-skill-checkbox"
+                                type="checkbox"
+                                data-cert-code="{{ cert.code }}"
+                                data-skill-index="{{ loop.index0 }}"
+                                id="skill_{{ cert.code }}_{{ loop.index0 }}"
+                                {% if skill.completed %}checked{% endif %}>
+                            <label class="form-check-label" for="skill_{{ cert.code }}_{{ loop.index0 }}">
+                                {{ skill.name }} <span class="badge bg-body-secondary text-secondary-emphasis">{{ skill.weight }}</span>
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Official Links, Playlists, Labs, Roadmap Days -->
+                <div class="col-lg-6">
+                    <div class="p-3 rounded-3 border border-secondary-subtle h-100 d-flex flex-column gap-2">
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="{{ cert.official_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-link-45deg me-1"></i>Official Exam Page
+                            </a>
+                            <a href="{{ cert.study_guide_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-info">
+                                <i class="bi bi-journal-text me-1"></i>Official Study Guide
+                            </a>
+                            {% if cert.practice_assessment_url %}
+                            <a href="{{ cert.practice_assessment_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-warning">
+                                <i class="bi bi-clipboard-check me-1"></i>Practice Assessment
+                            </a>
+                            {% endif %}
+                        </div>
+
+                        {% if cert.learn_modules %}
+                        <div class="small">
+                            <strong class="text-secondary">Microsoft Learn / Docs:</strong>
+                            {% for lm in cert.learn_modules %}
+                            <a href="{{ lm.url }}" target="_blank" rel="noopener noreferrer" class="d-block text-decoration-none xsmall">
+                                <i class="bi bi-box-arrow-up-right me-1"></i>{{ lm.title }}
+                            </a>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        {% if cert.recommended_playlists %}
+                        <div class="small">
+                            <strong class="text-secondary">Recommended YouTube Playlists:</strong>
+                            {% for pl in cert.recommended_playlists %}
+                            <a href="{{ pl.url }}" target="_blank" rel="noopener noreferrer" class="d-block text-decoration-none text-danger xsmall">
+                                <i class="bi bi-youtube me-1"></i>{{ pl.title }} ({{ pl.channel }})
+                            </a>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        {% if cert.practical_labs %}
+                        <div class="small">
+                            <strong class="text-secondary">Practical Lab:</strong>
+                            {% for lab in cert.practical_labs %}
+                            <div class="xsmall text-secondary">{{ lab.title }} &mdash; {{ lab.description }}</div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        {% if cert.related_days %}
+                        <div class="mt-auto pt-2 border-top border-secondary-subtle d-flex flex-wrap align-items-center gap-1">
+                            <span class="xsmall text-secondary me-1">Roadmap Days:</span>
+                            {% for day_num in cert.related_days %}
+                            <a href="/roadmap#day-{{ day_num }}" class="badge bg-light text-dark border text-decoration-none">Day {{ day_num }}</a>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

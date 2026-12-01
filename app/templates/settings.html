@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Settings & API Configuration — {{ app_title }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="h3 fw-bold mb-1"><i class="bi bi-sliders text-info me-2"></i>Academy Settings &amp; API Integration</h1>
+    <p class="text-secondary mb-0">Configure your YouTube Data API v3 key, daily study target, and export or reset SQLite progress.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card academy-card p-4">
+            <h2 class="h5 fw-bold mb-3">Learner &amp; YouTube API v3 Configuration</h2>
+            <form id="settingsForm" class="d-flex flex-column gap-3">
+                <div>
+                    <label class="form-label small fw-semibold">Learner Profile Display Name</label>
+                    <input type="text" id="learnerNameInput" class="form-control" value="{{ settings.get('learner_name', '') }}">
+                </div>
+                <div>
+                    <label class="form-label small fw-semibold">Daily Study Commitment (Hours / Day)</label>
+                    <input type="number" step="0.5" min="0.5" max="12" id="dailyHoursInput" class="form-control" value="{{ settings.get('daily_hours_target', '3.0') }}">
+                    <small class="text-secondary">Default is 3.0 hours/day across the 35-day transformation plan.</small>
+                </div>
+                <div>
+                    <label class="form-label small fw-semibold">YouTube Data API v3 Key (Optional)</label>
+                    <input type="password" id="youtubeApiKeyInput" class="form-control" value="{{ settings.get('youtube_api_key', '') }}" placeholder="AIza...">
+                    <small class="text-secondary">When empty, the Video Academy automatically uses the verified curated catalog and topic-specific YouTube search links.</small>
+                </div>
+                <button type="submit" class="btn btn-primary align-self-start">
+                    <i class="bi bi-save me-1"></i>Save Settings
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card academy-card p-4 mb-3">
+            <h2 class="h5 fw-bold mb-2">Progress Export &amp; Maintenance</h2>
+            <p class="small text-secondary mb-3">Download a JSON snapshot of completed modules, roadmap days, and bookmarked videos.</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="/api/export-progress" target="_blank" class="btn btn-outline-info btn-sm">
+                    <i class="bi bi-download me-1"></i>Export Progress JSON
+                </a>
+                <button class="btn btn-outline-danger btn-sm" id="reseedBtn">
+                    <i class="bi bi-arrow-clockwise me-1"></i>Reset &amp; Reseed Curriculum
+                </button>
+            </div>
+        </div>
+
+        <div class="card academy-card p-4">
+            <h2 class="h6 fw-bold text-info mb-2">Career Transformation Profile</h2>
+            <ul class="small text-secondary ps-3 mb-0">
+                <li><strong>Experience:</strong> {{ learner_profile.experience_years }} years (.NET, Azure, Cloud Architecture, App Modernization)</li>
+                <li><strong>Target Roles:</strong> {{ learner_profile.target_roles | join(", ") }}</li>
+                <li><strong>Startup Command:</strong> <code>python main.py</code></li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

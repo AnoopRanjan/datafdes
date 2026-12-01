@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Architecture & FDE Lab — {{ app_title }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <span class="badge bg-success-subtle text-success-emphasis mb-1">PRINCIPAL ARCHITECT &amp; FDE WORKBENCH</span>
+    <h1 class="h3 fw-bold mb-1"><i class="bi bi-compass-fill text-success me-2"></i>Enterprise Architecture Selection &amp; FDE Case Studies</h1>
+    <p class="text-secondary mb-0">Interactive customer decision frameworks and end-to-end FDE customer problem &rarr; working solution playbooks.</p>
+</div>
+
+<!-- Interactive Enterprise Decision Advisor -->
+<div class="card academy-card p-4 mb-4">
+    <h2 class="h5 fw-bold mb-3"><i class="bi bi-cpu text-info me-2"></i>Enterprise Platform &amp; Pattern Selector</h2>
+    <div class="row g-3 mb-3">
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">Customer Primary Need</label>
+            <select id="archScenarioSelect" class="form-select">
+                <option value="fabric_vs_dbx">Unified Microsoft BI + Lakehouse (Fabric vs Databricks vs Synapse)</option>
+                <option value="rag_vs_finetune">Enterprise Knowledge Assistant (RAG vs Fine-Tuning vs Long Context)</option>
+                <option value="agent_framework">Multi-Agent Framework (Foundry Agent Service vs Semantic Kernel vs LangGraph vs OpenAI SDK)</option>
+                <option value="streaming_stack">Real-Time Event Streaming (Event Hubs vs Kafka vs Fabric Eventstreams)</option>
+            </select>
+        </div>
+        <div class="col-md-8">
+            <div id="archAdviceBox" class="p-3 rounded-3 border border-info-subtle h-100 small"></div>
+        </div>
+    </div>
+</div>
+
+<!-- FDE Customer Problems -> Working Technical Solutions -->
+<h2 class="h5 fw-bold mb-3"><i class="bi bi-briefcase-fill text-success me-2"></i>FDE Realistic Customer Problems &rarr; Working Technical Solutions</h2>
+<div class="row g-3 mb-4">
+    {% for mod in fde_modules %}
+    {% if mod.fde_case_study %}
+    <div class="col-lg-6">
+        <div class="card academy-card p-4 h-100 border-success-subtle">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-success">FDE CASE STUDY</span>
+                <a href="/modules/{{ mod.slug }}" class="btn btn-xs btn-outline-info">Open Full Module</a>
+            </div>
+            <h3 class="h5 fw-bold mb-1">{{ mod.fde_case_study.title }}</h3>
+            <div class="xsmall text-info mb-2">{{ mod.fde_case_study.customer_profile }}</div>
+            <p class="small mb-2"><strong>Problem:</strong> {{ mod.fde_case_study.business_problem }}</p>
+            <p class="small mb-2"><strong>Working Solution:</strong> {{ mod.fde_case_study.working_solution }}</p>
+            <div class="alert alert-success py-2 px-3 xsmall mb-0 mt-auto">
+                <strong>Outcome:</strong> {{ mod.fde_case_study.outcome }}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+</div>
+
+<!-- Aggregated Module Decision Matrices -->
+<div class="card academy-card p-4">
+    <h2 class="h5 fw-bold mb-3"><i class="bi bi-table text-warning me-2"></i>Cross-Curriculum Architecture Decision Matrix</h2>
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Module</th>
+                    <th>Enterprise Scenario</th>
+                    <th>Recommended Architecture</th>
+                    <th>Rationale</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for mod in all_modules %}
+                {% for row in mod.decision_matrix %}
+                <tr>
+                    <td class="xsmall"><a href="/modules/{{ mod.slug }}">{{ mod.title }}</a></td>
+                    <td class="small">{{ row.scenario }}</td>
+                    <td><span class="badge bg-info-subtle text-info-emphasis">{{ row.recommended }}</span></td>
+                    <td class="small text-secondary">{{ row.rationale }}</td>
+                </tr>
+                {% endfor %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const ARCH_ADVICE = {
+    fabric_vs_dbx: {
+        title: "Microsoft Fabric vs Azure Databricks vs Synapse vs Snowflake",
+        recommendation: "Choose Microsoft Fabric for Microsoft-centric SaaS BI consolidation & Direct Lake Power BI. Choose Azure Databricks for heavy PySpark/ML, Photon performance, and multi-cloud Unity Catalog. Combine both zero-copy via OneLake Shortcuts. Advise migrating legacy Azure Synapse workloads to Fabric.",
+        bullets: [
+            "Snowflake excels for multi-cloud SQL warehousing with zero Spark cluster management.",
+            "Azure Data Factory remains ideal for complex private on-prem SHIR migrations."
+        ]
+    },
+    rag_vs_finetune: {
+        title: "Enterprise RAG vs Fine-Tuning vs Long-Context",
+        recommendation: "Use Permission-Aware Hybrid RAG (Azure AI Search BM25+Vector+Semantic Reranker + Microsoft Foundry) whenever data changes frequently, requires inline citations, or enforces Entra ID document ACLs.",
+        bullets: [
+            "Use Fine-Tuning only to teach narrow style/domain formatting or distill into a cheaper SLM.",
+            "Use GraphRAG when executives ask global thematic synthesis questions across thousands of files."
+        ]
+    },
+    agent_framework: {
+        title: "Agent Framework & Protocol Selection",
+        recommendation: "Standardize tool interfaces with Model Context Protocol (MCP) once, then select orchestration by customer stack: Semantic Kernel for .NET/C# enterprises, Foundry Agent Service for managed Azure governance, LangGraph for complex cyclic HITL state graphs, OpenAI Agents SDK for rapid Python handoffs.",
+        bullets: [
+            "Always wrap irreversible actions in Human-in-the-Loop (HITL) approval gates.",
+            "Route through an Azure APIM AI Gateway for TPM limits, failover, and OpenTelemetry."
+        ]
+    },
+    streaming_stack: {
+        title: "Real-Time Streaming Architecture Selection",
+        recommendation: "Use Azure Event Hubs (with Kafka endpoint) for PaaS cloud ingestion without managing Kafka brokers. Use Fabric Eventstreams + KQL Eventhouse for sub-second operational telemetry dashboards. Use Apache Kafka when multi-cloud portability or custom Kafka Streams topologies are mandatory.",
+        bullets: [
+            "Persist raw streams to Bronze Avro/Delta via Spark Structured Streaming or Event Hubs Capture."
+        ]
+    }
+};
+
+function renderAdvice(key) {
+    const data = ARCH_ADVICE[key];
+    const box = document.getElementById("archAdviceBox");
+    if (!data || !box) return;
+    box.innerHTML = `
+        <div class="fw-bold text-info mb-1">${data.title}</div>
+        <p class="mb-2">${data.recommendation}</p>
+        <ul class="mb-0 text-secondary ps-3">${data.bullets.map(b => `<li>${b}</li>`).join("")}</ul>
+    `;
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    const sel = document.getElementById("archScenarioSelect");
+    if (sel) {
+        renderAdvice(sel.value);
+        sel.addEventListener("change", () => renderAdvice(sel.value));
+    }
+});
+</script>
+{% endblock %}

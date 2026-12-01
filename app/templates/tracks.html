@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Learning Tracks — {{ app_title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Enterprise Curriculum &amp; Learning Tracks</h1>
+        <p class="text-secondary mb-0">Focused exclusively on Data Engineering, Artificial Intelligence, and Forward Deployed Engineering.</p>
+    </div>
+</div>
+
+<!-- Track Selector Pills -->
+<ul class="nav nav-pills gap-2 mb-4">
+    <li class="nav-item">
+        <a href="/tracks" class="nav-link {% if track_slug == 'all' %}active{% endif %}">All Tracks ({{ modules|length }})</a>
+    </li>
+    {% for t in tracks %}
+    <li class="nav-item">
+        <a href="/tracks/{{ t.slug }}" class="nav-link {% if track_slug == t.slug %}active{% endif %}">
+            <i class="bi {{ t.icon }} me-1"></i>{{ t.name }}
+        </a>
+    </li>
+    {% endfor %}
+</ul>
+
+{% if selected_track %}
+<div class="card academy-card p-4 mb-4" style="border-left: 4px solid {{ selected_track.color }};">
+    <h2 class="h4 fw-bold mb-1">{{ selected_track.name }}</h2>
+    <div class="text-info small mb-2">{{ selected_track.tagline }}</div>
+    <p class="text-secondary mb-0">{{ selected_track.description }}</p>
+</div>
+{% endif %}
+
+<div class="row g-3">
+    {% for mod in modules %}
+    {% set tr = track_by_id.get(mod.track_id) %}
+    <div class="col-md-6 col-xl-4">
+        <div class="card academy-card h-100 p-3 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge" style="background-color: {{ tr.color }}22; color: {{ tr.color }}; border: 1px solid {{ tr.color }}55;">
+                    {{ tr.name }}
+                </span>
+                {% if mod.is_completed %}
+                <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Completed</span>
+                {% else %}
+                <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ mod.estimated_hours }}h est.</span>
+                {% endif %}
+            </div>
+            <h3 class="h5 fw-bold mb-1">
+                <a href="/modules/{{ mod.slug }}" class="text-decoration-none stretched-link-title">{{ mod.title }}</a>
+            </h3>
+            <p class="small text-secondary mb-3">{{ mod.subtitle }}</p>
+
+            <div class="d-flex flex-wrap gap-1 mb-3">
+                {% for topic in mod.topics[:5] %}
+                <span class="badge bg-body-secondary text-secondary-emphasis fw-normal">{{ topic }}</span>
+                {% endfor %}
+                {% if mod.topics|length > 5 %}
+                <span class="badge bg-body-secondary text-info fw-normal">+{{ mod.topics|length - 5 }} more</span>
+                {% endif %}
+            </div>
+
+            {% if mod.fde_case_study %}
+            <div class="alert alert-success py-1 px-2 small mb-3">
+                <i class="bi bi-briefcase-fill me-1"></i>Includes Customer Problem &rarr; Working Solution Case Study
+            </div>
+            {% endif %}
+
+            <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top border-secondary-subtle">
+                <small class="text-secondary">
+                    <i class="bi bi-patch-question me-1"></i>Quiz: {{ mod.quiz_score }}%
+                </small>
+                <a href="/modules/{{ mod.slug }}" class="btn btn-sm btn-primary">
+                    Open Module <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

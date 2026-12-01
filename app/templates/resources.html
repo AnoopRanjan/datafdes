@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Official Resource Discovery — {{ app_title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <span class="badge bg-info-subtle text-info-emphasis mb-1">ROBOTS.TXT-COMPLIANT HTTPX ENGINE</span>
+        <h1 class="h3 fw-bold mb-1"><i class="bi bi-globe2 text-info me-2"></i>Official Learning Resource Discovery</h1>
+        <p class="text-secondary mb-0">Verified official documentation across Microsoft Learn, Databricks, Spark, Delta, OpenAI, Hugging Face, MCP &amp; FastAPI.</p>
+    </div>
+</div>
+
+<!-- Filter Bar -->
+<form method="get" action="/resources" class="card academy-card p-3 mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label xsmall text-secondary">Search Official Resources</label>
+            <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="e.g. Microsoft Foundry, Delta Lake, Terraform, Purview...">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label xsmall text-secondary">Track</label>
+            <select name="track" class="form-select form-select-sm">
+                <option value="all" {% if track_filter == 'all' %}selected{% endif %}>All Tracks</option>
+                {% for t in tracks %}
+                <option value="{{ t.slug }}" {% if track_filter == t.slug %}selected{% endif %}>{{ t.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label xsmall text-secondary">Classification</label>
+            <select name="classification" class="form-select form-select-sm">
+                <option value="all" {% if classification_filter == 'all' %}selected{% endif %}>All</option>
+                <option value="official" {% if classification_filter == 'official' %}selected{% endif %}>Official Only</option>
+                <option value="community" {% if classification_filter == 'community' %}selected{% endif %}>Community</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary btn-sm w-100">Search</button>
+        </div>
+    </div>
+</form>
+
+<!-- Indexed Resources Table/Cards -->
+<div class="row g-3 mb-5">
+    {% for r in resources %}
+    <div class="col-md-6">
+        <div class="card academy-card p-3 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <div class="d-flex flex-wrap gap-1">
+                    {% if r.classification == 'official' %}
+                    <span class="badge bg-success"><i class="bi bi-patch-check-fill me-1"></i>Official</span>
+                    {% else %}
+                    <span class="badge bg-info-subtle text-info-emphasis">Community</span>
+                    {% endif %}
+                    <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ r.publisher }}</span>
+                    <span class="badge bg-body-secondary text-secondary-emphasis">{{ r.difficulty }}</span>
+                </div>
+                <button class="btn btn-sm {% if r.is_bookmarked %}btn-warning{% else %}btn-outline-warning{% endif %} resource-bookmark-btn" data-resource-id="{{ r.id }}">
+                    <i class="bi bi-bookmark{% if r.is_bookmarked %}-fill{% endif %}"></i>
+                </button>
+            </div>
+            <h2 class="h6 fw-bold mb-1">
+                <a href="{{ r.official_url }}" target="_blank" rel="noopener noreferrer" class="text-decoration-none">{{ r.title }}</a>
+            </h2>
+            <p class="small text-secondary mb-2">{{ r.description }}</p>
+            <div class="xsmall text-secondary mb-3">
+                <strong>Topic:</strong> {{ r.topic }} &bull;
+                <strong>Est.:</strong> {{ r.estimated_duration }} &bull;
+                <strong>Cert:</strong> {{ r.related_certification or 'General' }} &bull;
+                <strong>Verified:</strong> <span id="resVerifiedDate-{{ r.id }}">{{ r.last_verified_date }}</span>
+                {% if r.http_status %}<span class="badge bg-success-subtle text-success-emphasis ms-1">HTTP {{ r.http_status }}</span>{% endif %}
+            </div>
+            <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top border-secondary-subtle">
+                <a href="{{ r.official_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-box-arrow-up-right me-1"></i>Open Resource
+                </a>
+                <button class="btn btn-sm btn-outline-info verify-resource-btn" data-resource-id="{{ r.id }}">
+                    <i class="bi bi-shield-check me-1"></i>Verify Live (HTTPX)
+                </button>
+            </div>
+            <div class="xsmall text-info mt-1 d-none" id="resVerifyMsg-{{ r.id }}"></div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Configurable Approved Websites Registry -->
+<div class="card academy-card p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h2 class="h5 fw-bold mb-0"><i class="bi bi-list-check text-success me-2"></i>Configurable Approved Official Sources Registry ({{ sources|length }})</h2>
+            <small class="text-secondary">Only domains enabled here are cleared for official resource discovery and verification.</small>
+        </div>
+    </div>
+
+    <form id="addSourceForm" class="row g-2 mb-4 p-3 rounded-3 border border-secondary-subtle">
+        <div class="col-md-3">
+            <input type="text" id="sourceNameInput" class="form-control form-control-sm" placeholder="Source Name (e.g. Qdrant Docs)" required>
+        </div>
+        <div class="col-md-4">
+            <input type="url" id="sourceUrlInput" class="form-control form-control-sm" placeholder="https://qdrant.tech/documentation/" required>
+        </div>
+        <div class="col-md-3">
+            <select id="sourceCategoryInput" class="form-select form-select-sm">
+                <option value="Microsoft">Microsoft</option>
+                <option value="Data Engineering">Data Engineering</option>
+                <option value="Artificial Intelligence">Artificial Intelligence</option>
+                <option value="Engineering">Engineering</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-sm btn-success w-100"><i class="bi bi-plus-lg me-1"></i>Add Source</button>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Publisher</th>
+                    <th>Category</th>
+                    <th>Approved URL</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for src in sources %}
+                <tr>
+                    <td class="small fw-semibold">{{ src.name }}</td>
+                    <td><span class="badge bg-secondary-subtle text-secondary-emphasis">{{ src.category }}</span></td>
+                    <td class="xsmall"><a href="{{ src.base_url }}" target="_blank" rel="noopener noreferrer">{{ src.base_url }}</a></td>
+                    <td>
+                        <button class="btn btn-xs {% if src.is_enabled %}btn-success{% else %}btn-outline-secondary{% endif %} toggle-source-btn" data-source-id="{{ src.id }}">
+                            {{ 'Enabled' if src.is_enabled else 'Disabled' }}
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
